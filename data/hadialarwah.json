@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حادي الأرواح</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap head">
+    <h1>📚 حادي الأرواح إلى بلاد الأفراح</h1>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section class="card">
+    <h2>قراءة الكتاب</h2>
+    <a class="btn" href="book.html">فتح الأبواب</a>
+  </section>
+
+  <section class="card">
+    <h2>غذاء الألباب — أسئلة وفوائد</h2>
+    <a class="btn" href="info.html">فتح الصفحة</a>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>الكتاب</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap head">
+    <a class="btn ghost" href="index.html">← رجوع</a>
+    <h1>📖 الأبواب</h1>
+  </div>
+</header>
+
+<main class="wrap readerLayout">
+  <aside class="card">
+    <input id="search" class="input" placeholder="ابحث..." />
+    <nav id="chapters" class="chapters"></nav>
+  </aside>
+
+  <article class="card">
+    <h2 id="chapterTitle">اختر بابًا</h2>
+    <div id="chapterBody" class="prose"></div>
+  </article>
+</main>
+
+<script src="book.js"></script>
+</body>
+</html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>غذاء الألباب</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap heroRow">
+    <div class="heroTitle">غذاء الألباب — أسئلة وفوائد</div>
+    <a class="btn ghost" href="index.html">رجوع ←</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs">
+    <button class="tab active" data-tab="about">عن الكتاب</button>
+    <button class="tab" data-tab="benefits">الفوائد</button>
+    <button class="tab" data-tab="quiz">الأسئلة</button>
+  </div>
+
+  <section id="about" class="panel card"></section>
+  <section id="benefits" class="panel card hidden"></section>
+  <section id="quiz" class="panel card hidden"></section>
+</main>
+
+<script src="info.js"></script>
+</body>
+</html>
+body{margin:0;font-family:Tahoma,Arial;background:#0b0f14;color:#eee}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.card{background:#111827;padding:16px;border-radius:14px;margin-bottom:14px}
+.btn{background:#1f2937;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;border:none;cursor:pointer}
+.grid{display:grid;gap:14px}
+.readerLayout{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.chapters{display:flex;flex-direction:column;gap:8px}
+.chap{background:#0f172a;border:none;padding:10px;color:#fff;text-align:right;border-radius:10px;cursor:pointer}
+.prose{line-height:1.9}
+.input{width:100%;padding:10px;border-radius:10px;border:none;margin-bottom:10px}
+
+/* hero */
+.hero{background:#10b981;padding:18px 0}
+.heroRow{display:flex;justify-content:space-between;align-items:center}
+.heroTitle{font-size:24px;font-weight:800;color:#fff}
+
+/* tabs */
+.tabs{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.tab{padding:10px 16px;border-radius:999px;background:#0f172a;color:#cbd5e1;border:none;cursor:pointer}
+.tab.active{background:#10b981;color:#fff}
+.hidden{display:none}
+
+/* QA */
+.qCard{background:#0f172a;border-radius:14px;padding:14px;margin-top:10px}
+.reveal{margin-top:8px;background:transparent;border:none;color:#9ca3af;cursor:pointer}
+.answer{margin-top:8px;background:#111827;padding:10px;border-radius:10px}
+// بسيط حالياً
+let all=[];
+
+fetch("data/hadialarwah.json")
+.then(r=>r.json())
+.then(data=>{
+  all=data;
+  renderList(all);
+});
+
+function renderList(list){
+  const nav=document.getElementById("chapters");
+  nav.innerHTML="";
+  list.forEach(ch=>{
+    const b=document.createElement("button");
+    b.className="chap";
+    b.textContent=ch.title;
+    b.onclick=()=>openChapter(ch);
+    nav.appendChild(b);
+  });
+}
+
+function openChapter(ch){
+  document.getElementById("chapterTitle").textContent=ch.title;
+  document.getElementById("chapterBody").innerHTML=
+    ch.content.map(p=>`<p>${p}</p>`).join("");
+}
+fetch("data/bookinfo.json")
+.then(r=>r.json())
+.then(data=>{
+
+document.getElementById("about").innerHTML=`
+<h2>${data.bookTitle}</h2>
+<p>${data.topic}</p>
+<ol>${data.sections.map(x=>`<li>${x}</li>`).join("")}</ol>
+`;
+
+document.getElementById("benefits").innerHTML=
+`<ol>${data.benefits.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+
+document.getElementById("quiz").innerHTML=
+data.quiz.map((q,i)=>`
+<div class="qCard">
+<b>${i+1}. ${q.q}</b>
+<br>
+<button class="reveal">إظهار الإجابة</button>
+<div class="answer hidden">${q.a}</div>
+</div>`).join("");
+
+document.querySelectorAll(".reveal").forEach(btn=>{
+btn.onclick=()=>{
+const ans=btn.nextElementSibling;
+ans.classList.toggle("hidden");
+};
+});
+
+});
+
+document.querySelectorAll(".tab").forEach(t=>{
+t.onclick=()=>{
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+t.classList.add("active");
+document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+document.getElementById(t.dataset.tab).classList.remove("hidden");
+};
+});
+[
+  {
+    "id": 1,
+    "title": "الباب الأول",
+    "content": ["ضع هنا نص الباب"]
+  }
+]
+{
+  "bookTitle": "حادي الأرواح إلى بلاد الأفراح",
+  "author": "للإمام ابن القيم رحمه الله",
+  "topic": "يتناول الكتاب وصف الجنة ونعيمها وأبوابها ودرجاتها وصفات أهلها، مع الاستدلال بالقرآن والسنة، وترغيب المؤمنين في العمل للآخرة والشوق إلى دار النعيم.",
+  "sections": [
+    "إثبات وجود الجنة",
+    "مكان الجنة",
+    "أبواب الجنة",
+    "درجات الجنة وتفاضلها",
+    "صفة أهل الجنة",
+    "قصور الجنة وخيامها",
+    "أشجار الجنة وأنهارها",
+    "طعام أهل الجنة وشرابهم",
+    "لباس أهل الجنة وحليّهم",
+    "أعظم نعيم أهل الجنة (رؤية الله تعالى)"
+  ],
+  "benefits": [
+    "الإيمان بالجنة من أصول الإيمان باليوم الآخر.",
+    "الجنة مخلوقة موجودة الآن كما دلّت عليه النصوص.",
+    "للجنة أبواب متعددة يدخل منها المؤمنون بحسب أعمالهم.",
+    "درجات الجنة متفاوتة وأعلاها الفردوس الأعلى.",
+    "نعيم الجنة دائم لا ينقطع ولا يزول.",
+    "أهل الجنة منزهون عن المرض والحزن والتعب.",
+    "أعظم نعيم أهل الجنة رؤية الله تعالى.",
+    "العمل الصالح سبب لدخول الجنة وعلو الدرجات.",
+    "نصوص الوحي تكثر من ذكر الجنة ترغيبًا للمؤمنين.",
+    "التفكر في الجنة يزيد الشوق للآخرة ويقوّي الإيمان."
+  ],
+  "quiz": [
+    { "q": "من مؤلف كتاب حادي الأرواح إلى بلاد الأفراح؟", "a": "الإمام ابن القيم رحمه الله." },
+    { "q": "ما الموضوع العام للكتاب؟", "a": "وصف الجنة ونعيمها وما يتعلق بها." },
+    { "q": "هل الجنة مخلوقة موجودة الآن؟", "a": "نعم، دلّت النصوص على ذلك." },
+    { "q": "ما أعلى درجات الجنة؟", "a": "الفردوس الأعلى." },
+    { "q": "كم عدد أبواب الجنة المشهور؟", "a": "ثمانية أبواب." },
+    { "q": "ما أعظم نعيم لأهل الجنة؟", "a": "رؤية الله تعالى." },
+    { "q": "هل نعيم الجنة مؤقت أم دائم؟", "a": "دائم لا ينقطع." },
+    { "q": "ما المصدران الأساسيان للأدلة في الكتاب؟", "a": "القرآن الكريم والسنة النبوية." },
+    { "q": "هل يتعب أهل الجنة؟", "a": "لا، لا نصب ولا لغوب." },
+    { "q": "هل في الجنة مرض أو حزن؟", "a": "لا، يزول عنهم الحزن والمرض." },
+    { "q": "هل درجات الجنة متساوية؟", "a": "لا، بل متفاوتة." },
+    { "q": "ما العلاقة بين العمل الصالح ودرجات الجنة؟", "a": "يزيد العمل الصالح الدرجات ويرفع المنزلة." },
+    { "q": "ماذا يدل كثرة ذكر الجنة في الوحي؟", "a": "على الترغيب والتشويق للعمل للآخرة." },
+    { "q": "اذكر مثالًا لنعيم الجنة غير الطعام والشراب.", "a": "اللباس والحلي والقصور والأنهار." },
+    { "q": "ما الهدف العام من تأليف هذا النوع من الكتب؟", "a": "ترقيق القلوب وترغيب النفوس في الآخرة." },
+    { "q": "هل لأهل الجنة لباس؟", "a": "نعم، من الحرير وغيره مما أعده الله لهم." },
+    { "q": "هل لأهل الجنة قصور ومساكن؟", "a": "نعم، لهم قصور ومساكن عظيمة." },
+    { "q": "ما أثر التفكر في الجنة على القلب؟", "a": "يزيد الشوق للآخرة ويقوي الهمة." },
+    { "q": "ما اسم أعلى الجنة المذكور؟", "a": "الفردوس الأعلى." },
+    { "q": "ماذا يُورث ذكر الجنة للمؤمن؟", "a": "زيادة الإيمان والاستعداد للقاء الله." }
+  ]
+}
